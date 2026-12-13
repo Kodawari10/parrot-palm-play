@@ -352,6 +352,8 @@ main { flex: 1; min-height: 0; overflow: auto; position: relative; }
   .tray-card { min-width: 96px; min-height: 112px; }
   .seed-chip { min-height: 72px; }
   .pet { width: 42px; height: 42px; }
+  /* Nova and Lulu sit just above the front pair, so the front hearts move down the side where nothing covers them */
+  .parrot-card[data-parrot="mango"] .pet, .parrot-card[data-parrot="pip"] .pet { top: 62px; }
   .quests { top: 4px; }
   .quest { font-size: 11px; padding: 3px 8px; }
   .grow-note { bottom: 132px; font-size: 12px; }
