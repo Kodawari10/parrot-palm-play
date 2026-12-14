@@ -293,10 +293,57 @@
     bubble.hidden = false;
     bond(id, 1);
     bumpQuest('pet', 1);
+    const learned = L.learnFact(state, Date.now());
+    if (learned.ok) state = learned.state;
     save();
     AUDIO.play('chirp-' + id);
     burstHearts(card);
+    if (learned.ok) {
+      showFact(p.name, learned.fact, learned.first);
+      renderFacts();
+    }
     setTimeout(() => { card.classList.remove('pet'); bubble.hidden = true; }, 1200);
+  }
+  let factTimer = 0;
+  function hideFact() {
+    const el = $('#factCard');
+    if (!el) return;
+    clearTimeout(factTimer);
+    el.classList.remove('show');
+    factTimer = setTimeout(() => { el.hidden = true; }, 220);
+  }
+  function showFact(who, fact, first) {
+    const el = $('#factCard');
+    if (!el) return;
+    clearTimeout(factTimer);
+    $('#factWho').textContent = who + ' knows a real parrot fact';
+    $('#factText').textContent = fact.text;
+    $('#factNote').textContent = first ? 'New in the fact book. Tap to close.' : 'You heard this one before. Tap to close.';
+    el.hidden = false;
+    requestAnimationFrame(() => el.classList.add('show'));
+    announce(who + ' says: ' + fact.text);
+    factTimer = setTimeout(hideFact, 9000);
+  }
+  function renderFacts() {
+    const list = $('#factList');
+    if (!list) return;
+    const known = L.FACTS.filter(f => state.facts && state.facts[f.id]);
+    const sub = $('#factSub');
+    if (sub) sub.textContent = known.length + ' of ' + L.FACTS.length + ' heard. Pet a parrot each day to hear a new one.';
+    list.replaceChildren();
+    known.forEach(f => {
+      const li = document.createElement('li');
+      li.className = 'fact-item';
+      li.textContent = f.text;
+      list.appendChild(li);
+    });
+    const left = L.FACTS.length - known.length;
+    if (left > 0) {
+      const li = document.createElement('li');
+      li.className = 'fact-item locked';
+      li.textContent = left === 1 ? 'One more fact to hear.' : left + ' more facts to hear.';
+      list.appendChild(li);
+    }
   }
   function lookAtSeed() {
     $$('.parrot-card').forEach(c => c.classList.add('watching'));
@@ -400,6 +447,7 @@
   }
 
   function renderTide() {
+    renderFacts();
     const now = Date.now();
     const ready = state.lastComb !== L.dateKey(now);
     const find = L.findOfDay(now);
@@ -1560,6 +1608,8 @@
         scheduleFloaty();
       });
     }
+    const factCard = $('#factCard');
+    if (factCard) factCard.addEventListener('click', hideFact);
     const tideBtn = $('#btnTide');
     if (tideBtn) tideBtn.addEventListener('click', () => {
       const got = L.beachcomb(state, Date.now());

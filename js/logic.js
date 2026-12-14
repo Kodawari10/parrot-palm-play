@@ -357,6 +357,8 @@
       lanternDay: '',
       finds: {},
       lastComb: '',
+      facts: {},
+      lastFact: '',
       stats: { feeds: 0, trades: 0, collected: 0, caught: 0, wings: 0 }
     };
   }
@@ -508,6 +510,8 @@
       lanternDay: typeof data.lanternDay === 'string' ? data.lanternDay : '',
       finds: readFinds(data.finds),
       lastComb: typeof data.lastComb === 'string' ? data.lastComb : '',
+      facts: readFacts(data.facts),
+      lastFact: typeof data.lastFact === 'string' ? data.lastFact : '',
       lastVisit: typeof data.lastVisit === 'string' ? data.lastVisit : '',
       visitStreak: Math.max(0, Math.min(7, data.visitStreak | 0)),
       streakClaimed: {
@@ -1089,6 +1093,47 @@
     return { ok: true, find: find, first: !had, reward: reward, state: next };
   }
 
+  /* Real parrot facts. One a day, told by the first parrot you pet. Keep these true. */
+  const FACTS = [
+    { id: 'feet', text: 'Parrots have two toes pointing forward and two pointing back, so they can grip a branch and hold food like a hand.' },
+    { id: 'beak', text: 'Parrots climb with their beak too, using it almost like a third foot.' },
+    { id: 'kakapo', text: 'The kākāpō of New Zealand is the heaviest parrot in the world. It cannot fly, and it is awake at night.' },
+    { id: 'kea', text: 'The kea lives in the snowy mountains of New Zealand and is famous for being curious and clever.' },
+    { id: 'hyacinth', text: 'The hyacinth macaw is the longest parrot, about one meter from its beak to the tip of its tail.' },
+    { id: 'budgie', text: 'Wild budgies come from Australia and fly in big flocks, sometimes thousands of birds together.' },
+    { id: 'lorikeet', text: 'Rainbow lorikeets have a brush-tipped tongue for lapping up nectar and pollen from flowers.' },
+    { id: 'clay', text: 'In Peru, flocks of macaws gather on riverbank cliffs and nibble the clay.' },
+    { id: 'alex', text: 'Alex, an African grey parrot who worked with scientist Irene Pepperberg, learned more than 100 words.' },
+    { id: 'crest', text: 'Cockatoos can raise and lower the crest of feathers on their head, like a little fan.' },
+    { id: 'species', text: 'There are nearly 400 kinds of parrots, and most of them live in warm places like rainforests.' },
+    { id: 'lifespan', text: 'Big parrots like macaws and cockatoos can live for more than 50 years.' },
+    { id: 'snowball', text: 'Snowball, a sulphur-crested cockatoo, became famous for dancing in time to music.' },
+    { id: 'lovebird', text: 'Lovebirds are small parrots from Africa, and pairs like to sit close together.' }
+  ];
+
+  function readFacts(raw) {
+    const out = {};
+    if (!raw || typeof raw !== 'object') return out;
+    FACTS.forEach(f => { if (raw[f.id]) out[f.id] = true; });
+    return out;
+  }
+
+  function factOfDay(now) {
+    const d = new Date(now == null ? Date.now() : now);
+    const n = d.getFullYear() * 372 + d.getMonth() * 31 + d.getDate();
+    return FACTS[((n % FACTS.length) + FACTS.length) % FACTS.length];
+  }
+
+  function learnFact(state, now) {
+    const t = now == null ? Date.now() : now;
+    const day = dateKey(t);
+    if (state && state.lastFact === day) return { ok: false, reason: 'today', state: state };
+    const fact = factOfDay(t);
+    const had = !!(state && state.facts && state.facts[fact.id]);
+    const facts = Object.assign({}, readFacts(state && state.facts), { [fact.id]: true });
+    return { ok: true, fact: fact, first: !had, state: Object.assign({}, state, { facts: facts, lastFact: day }) };
+  }
+
   function claimBonus(state, kind) {
     const butterfly = kind === 'butterfly';
     const grant = butterfly ? 'lucky' : 'plain';
@@ -1342,6 +1387,9 @@
     findOfDay: findOfDay,
     seasonOf: seasonOf,
     beachcomb: beachcomb,
+    FACTS: FACTS,
+    factOfDay: factOfDay,
+    learnFact: learnFact,
     claimBonus: claimBonus,
     hatId: hatId,
     LOOKS: LOOKS,
