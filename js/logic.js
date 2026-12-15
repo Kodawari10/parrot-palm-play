@@ -1108,7 +1108,13 @@
     { id: 'species', text: 'There are nearly 400 kinds of parrots, and most of them live in warm places like rainforests.' },
     { id: 'lifespan', text: 'Big parrots like macaws and cockatoos can live for more than 50 years.' },
     { id: 'snowball', text: 'Snowball, a sulphur-crested cockatoo, became famous for dancing in time to music.' },
-    { id: 'lovebird', text: 'Lovebirds are small parrots from Africa, and pairs like to sit close together.' }
+    { id: 'lovebird', text: 'Lovebirds are small parrots from Africa, and pairs like to sit close together.' },
+    { id: 'pygmy', text: 'The buff-faced pygmy parrot of New Guinea is the smallest parrot, only about 8 centimeters long.' },
+    { id: 'eclectus', text: 'Eclectus parrots look like two different birds: the males are bright green and the females are red and blue.' },
+    { id: 'monk', text: 'Monk parakeets are the only parrots that build big nests out of sticks, and several families may share one nest.' },
+    { id: 'galah', text: 'Galahs are pink and grey cockatoos that live all across Australia.' },
+    { id: 'growbeak', text: 'A parrot’s beak keeps growing its whole life, and chewing and climbing keep it the right size.' },
+    { id: 'london', text: 'Wild flocks of bright green rose-ringed parakeets live in the parks of London.' }
   ];
 
   function readFacts(raw) {
