@@ -218,6 +218,21 @@
     });
   }
 
+  // Keyboard: S picks the next seed kind you have (plain → lucky → golden → plain…)
+  function cycleSeed() {
+    const kinds = L.SEED_KINDS.filter(k => (state.seeds[k] || 0) > 0);
+    if (!kinds.length) { AUDIO.play('no'); toast('No seeds in your pouch yet.'); return; }
+    const at = kinds.indexOf(state.seedPick);
+    const next = kinds[(at + 1) % kinds.length];
+    if (next === state.seedPick && at >= 0) { toast(L.SEED_LABEL[next] + ' seed is your only kind right now.'); return; }
+    state.seedPick = next;
+    save();
+    AUDIO.play('tap');
+    renderSeeds();
+    lookAtSeed();
+    toast(L.SEED_LABEL[next] + ' seed picked');
+  }
+
   function renderParrots() {
     const box = $('#parrots');
     box.replaceChildren();
@@ -1557,6 +1572,8 @@
       else if (e.key === 'm' || e.key === 'M') showView('map');
       else if (e.key === 'a' || e.key === 'A') showView('album');
       else if (e.key === '?') openModal('how');
+      else if ((e.key === 'p' || e.key === 'P') && !e.repeat) { if (view !== 'grove') showView('grove'); collectPalm(); }
+      else if ((e.key === 's' || e.key === 'S') && !e.repeat) cycleSeed();
     });
   }
 
