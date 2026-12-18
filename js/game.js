@@ -1226,8 +1226,13 @@
       setTimeout(() => { if (btn) btn.classList.remove('hop'); finish(); }, state.calm || reduced() ? 60 : 420);
       return;
     }
-    flyBird(parrotId, { rare: rare, onCatch: () => { if (rare) { flockLoop(); finish(); } } })
-      .then(() => { if (!rare) finish(); });
+    // finish() is safe to call twice. A rare drop opens at the catch, and the
+    // landing (or an early hop when the flyer never starts) opens it if that
+    // catch never ran. The backup clears busy if the flight animation stalls.
+    const backup = setTimeout(finish, 4500);
+    const done = () => { clearTimeout(backup); finish(); };
+    flyBird(parrotId, { rare: rare, onCatch: () => { if (rare) { flockLoop(); done(); } } })
+      .then(done, done);
   }
 
   function openReveal(result) {
@@ -1358,12 +1363,14 @@
     held = null;
     state = result.state;
     absorbStickers();
+    advanceCoach(2);
+    toast('Placed ' + result.placed + ' piece' + (result.placed > 1 ? 's' : '') + '.');
+    bumpQuest('place', result.placed);
     save();
     AUDIO.play('snap');
     showView('map');
     renderMap();
     updateHud();
-    toast('Placed ' + result.placed + ' piece' + (result.placed > 1 ? 's' : '') + '.');
     if (result.firstClear) {
       confetti(40);
       setTimeout(() => openTreasure(result.firstClear, result), state.calm || reduced() ? 0 : 420);
