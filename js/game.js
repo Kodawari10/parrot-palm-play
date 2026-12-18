@@ -320,6 +320,22 @@
     setTimeout(() => { card.classList.remove('pet'); bubble.hidden = true; }, 1200);
   }
   let factTimer = 0;
+  /* Read a fact out loud, for players still learning to read. Only when the browser can speak. */
+  function canSpeak() {
+    try { return 'speechSynthesis' in window && typeof window.SpeechSynthesisUtterance === 'function'; } catch (e) { return false; }
+  }
+  function sayFact(text) {
+    if (!canSpeak() || !text) return false;
+    try {
+      window.speechSynthesis.cancel();
+      const u = new window.SpeechSynthesisUtterance(text);
+      u.lang = 'en-US';
+      u.rate = 0.9;
+      u.pitch = 1.1;
+      window.speechSynthesis.speak(u);
+      return true;
+    } catch (e) { return false; }
+  }
   function hideFact() {
     const el = $('#factCard');
     if (!el) return;
@@ -334,6 +350,8 @@
     $('#factWho').textContent = who + ' knows a real parrot fact';
     $('#factText').textContent = fact.text;
     $('#factNote').textContent = first ? 'New in the fact book. Tap to close.' : 'You heard this one before. Tap to close.';
+    const say = $('#factSay');
+    if (say) say.hidden = !canSpeak();
     el.hidden = false;
     requestAnimationFrame(() => el.classList.add('show'));
     announce(who + ' says: ' + fact.text);
@@ -349,7 +367,18 @@
     known.forEach(f => {
       const li = document.createElement('li');
       li.className = 'fact-item';
-      li.textContent = f.text;
+      const txt = document.createElement('span');
+      txt.textContent = f.text;
+      li.appendChild(txt);
+      if (canSpeak()) {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'fact-hear';
+        b.textContent = '🔊';
+        b.setAttribute('aria-label', 'Hear it: ' + f.text);
+        b.addEventListener('click', () => { if (sayFact(f.text)) toast('🦜 Listen!'); });
+        li.appendChild(b);
+      }
       list.appendChild(li);
     });
     const left = L.FACTS.length - known.length;
@@ -1226,13 +1255,8 @@
       setTimeout(() => { if (btn) btn.classList.remove('hop'); finish(); }, state.calm || reduced() ? 60 : 420);
       return;
     }
-    // finish() is safe to call twice. A rare drop opens at the catch, and the
-    // landing (or an early hop when the flyer never starts) opens it if that
-    // catch never ran. The backup clears busy if the flight animation stalls.
-    const backup = setTimeout(finish, 4500);
-    const done = () => { clearTimeout(backup); finish(); };
-    flyBird(parrotId, { rare: rare, onCatch: () => { if (rare) { flockLoop(); done(); } } })
-      .then(done, done);
+    flyBird(parrotId, { rare: rare, onCatch: () => { if (rare) { flockLoop(); finish(); } } })
+      .then(() => { if (!rare) finish(); });
   }
 
   function openReveal(result) {
@@ -1363,14 +1387,12 @@
     held = null;
     state = result.state;
     absorbStickers();
-    advanceCoach(2);
-    toast('Placed ' + result.placed + ' piece' + (result.placed > 1 ? 's' : '') + '.');
-    bumpQuest('place', result.placed);
     save();
     AUDIO.play('snap');
     showView('map');
     renderMap();
     updateHud();
+    toast('Placed ' + result.placed + ' piece' + (result.placed > 1 ? 's' : '') + '.');
     if (result.firstClear) {
       confetti(40);
       setTimeout(() => openTreasure(result.firstClear, result), state.calm || reduced() ? 0 : 420);
@@ -1634,6 +1656,14 @@
     }
     const factCard = $('#factCard');
     if (factCard) factCard.addEventListener('click', hideFact);
+    const factSay = $('#factSay');
+    if (factSay) factSay.addEventListener('click', e => {
+      e.stopPropagation();
+      if (sayFact($('#factText').textContent)) {
+        clearTimeout(factTimer);
+        factTimer = setTimeout(hideFact, 14000);
+      }
+    });
     const tideBtn = $('#btnTide');
     if (tideBtn) tideBtn.addEventListener('click', () => {
       const got = L.beachcomb(state, Date.now());
