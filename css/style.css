@@ -239,7 +239,7 @@ main { flex: 1; min-height: 0; overflow: auto; position: relative; }
 .parrot-card[data-parrot="pip"] { right: 1%; left: auto; top: auto; bottom: 22px; --lean: -9deg; }
 .parrot-card[data-parrot="nova"] { left: 24%; top: auto; bottom: 196px; width: 150px; --lean: 6deg; }
 .parrot-card[data-parrot="lulu"] { right: 20%; left: auto; top: auto; bottom: 210px; width: 142px; --lean: -6deg; }
-.parrot-card[data-parrot="sol"] { left: 41%; top: auto; bottom: 318px; width: 118px; --lean: 2deg; }
+.parrot-card[data-parrot="sol"] { left: 26%; top: auto; bottom: 348px; width: 108px; --lean: 2deg; }
 .parrot { border: 0; background: none; box-shadow: none; padding: 0; cursor: pointer; position: relative; min-height: 0; width: 100%; }
 .parrot:active { transform: translateY(2px); }
 .parrot .art { width: 100%; margin: 0 auto; }
@@ -368,7 +368,8 @@ main { flex: 1; min-height: 0; overflow: auto; position: relative; }
   .parrot-card[data-parrot="pip"] { right: 0; bottom: 28px; }
   .parrot-card[data-parrot="nova"] { left: 6%; bottom: 156px; width: 102px; }
   .parrot-card[data-parrot="lulu"] { right: 4%; bottom: 168px; width: 96px; }
-  .parrot-card[data-parrot="sol"] { left: 33%; bottom: 236px; width: 84px; }
+  .parrot-card[data-parrot="sol"] { left: 58%; bottom: 268px; width: 72px; }
+  .ripe-badge { left: 2%; top: 62%; }
   .tray-card { min-width: 96px; min-height: 112px; }
   .seed-chip { min-height: 72px; }
   .pet { width: 42px; height: 42px; }
@@ -377,7 +378,10 @@ main { flex: 1; min-height: 0; overflow: auto; position: relative; }
   .quests { top: 4px; }
   .quest { font-size: 11px; padding: 3px 8px; }
   .grow-note { bottom: 132px; font-size: 12px; }
-  .gift-btn { bottom: 96px; }
+  .gift-btn { bottom: 86px; }
+  .coach { top: 8px; padding: 8px 10px; }
+  .coach-bird { width: 44px; height: 44px; }
+  .coach p { font-size: 14px; }
   .parrot .title { display: none; }
   .sun-orb { width: 56px; height: 56px; }
   .day-pill { top: 46px; font-size: 11px; max-width: 92%; }
@@ -548,10 +552,15 @@ body.flash-extra { animation: extraFlash 1.3s ease; }
 @keyframes legendPop { 0% { transform: scale(.7) rotate(-3deg); } 60% { transform: scale(1.05) rotate(1deg); } 100% { transform: none; } }
 @keyframes extraPop { 0% { transform: scale(.55); } 50% { transform: scale(1.08) rotate(-2deg); } 100% { transform: none; } }
 
-.coach { position: absolute; z-index: 8; top: 58px; left: 50%; transform: translateX(-50%); width: min(560px, 94%); margin: 0; background: #fffafd; border-radius: 22px; padding: 12px 14px; box-shadow: 0 12px 30px rgba(90, 50, 70, .2); display: flex; gap: 8px; align-items: center; }
+.coach { position: absolute; z-index: 12; top: 58px; left: 50%; transform: translateX(-50%); width: min(560px, 94%); margin: 0; background: #fffafd; border-radius: 22px; padding: 12px 14px; box-shadow: 0 12px 30px rgba(90, 50, 70, .2); display: flex; gap: 8px; align-items: center; }
 .coach-bird { width: 64px; height: 64px; object-fit: contain; flex: none; }
-.coach p { margin: 0; font-weight: 800; flex: 1; }
-.coach .step { color: var(--ink2); font-size: 12px; font-weight: 900; }
+.coach p { margin: 0; font-weight: 800; flex: 1; min-width: 0; }
+.coach .step { color: var(--ink2); font-size: 12px; font-weight: 900; flex: none; }
+.coach .btn { flex: none; }
+/* While Mango is explaining, the sky notes and the rush button sit underneath the card */
+#coach:not([hidden]) ~ #dayPill,
+#coach:not([hidden]) ~ #winterPill,
+#coach:not([hidden]) ~ #btnRush { visibility: hidden; }
 .island-switch { display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; margin: 8px 0; }
 .island-chip[disabled] { opacity: .55; }
 .island-chip[aria-pressed="true"], .filter-chip[aria-pressed="true"], .filter-chip[aria-checked="true"] {
@@ -563,3 +572,39 @@ body.flash-extra { animation: extraFlash 1.3s ease; }
 /* Keyboard help in How to play */
 .keys-help { line-height: 1.9; }
 .keys-help kbd { display: inline-block; min-width: 1.6em; padding: 0 6px; border-radius: 8px; background: #fff4e0; border: 1px solid #f2cf9b; box-shadow: inset 0 -2px 0 #f2cf9b; font-family: inherit; font-weight: 700; font-size: .85em; line-height: 1.5; text-align: center; color: #7a4b1e; }
+
+/* Alerts that used to sit in normal flow covered the chores, the day line, and the palm */
+#btnRush {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  left: auto;
+  z-index: 8;
+}
+#btnSteal {
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  bottom: 108px;
+  top: auto;
+  z-index: 9;
+  justify-content: center;
+  text-align: center;
+}
+#comboPill {
+  position: absolute;
+  top: 140px;
+  right: 10px;
+  left: auto;
+  width: max-content;
+  max-width: 46%;
+  margin: 0;
+  z-index: 8;
+}
+@media (min-width: 801px) {
+  /* Postcard, the grow note, the visit streak, and the gift were piled on one spot */
+  .gift-btn { bottom: 130px; }
+  .grow-note { bottom: 214px; }
+  #btnPostcard { bottom: 250px; }
+  #streakPill { bottom: 248px; }
+}
