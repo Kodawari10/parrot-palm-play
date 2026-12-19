@@ -79,7 +79,7 @@
     if (musicTimer) { clearInterval(musicTimer); musicTimer = null; }
   }
   function musicTick() {
-    if (!musicOn || muted) return;
+    if (!musicOn || muted || (root.document && root.document.hidden)) return;
     const n = (calm ? 67 : 72) + PHRASE[musicStep % PHRASE.length];
     tone(N(n), 0, 0.42, 'sine', calm ? 0.045 : 0.08);
     if (musicStep % 4 === 0) tone(N(48), 0, 0.5, 'triangle', 0.035);
@@ -94,6 +94,20 @@
       ensure();
       musicTimer = setInterval(musicTick, 520);
     }
+  }
+
+  // Hush when the game is hidden (another app, a locked phone) and wake up on return.
+  if (root.document && root.document.addEventListener) {
+    root.document.addEventListener('visibilitychange', () => {
+      try {
+        if (root.document.hidden) {
+          if (ctx && ctx.state === 'running') ctx.suspend();
+          if (root.speechSynthesis) root.speechSynthesis.cancel();
+        } else if (ctx && ctx.state === 'suspended' && !muted) {
+          ctx.resume();
+        }
+      } catch (e) { /* ignore */ }
+    });
   }
 
   root.PP_AUDIO = {

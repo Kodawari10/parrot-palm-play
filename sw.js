@@ -1,5 +1,5 @@
 /* Offline cache for Parrot Island. Only same-origin files are cached. */
-const CACHE = 'parrot-palm-v19';
+const CACHE = 'parrot-palm-v20';
 const FILES = [
   './',
   './index.html',
