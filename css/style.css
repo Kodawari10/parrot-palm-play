@@ -16,7 +16,7 @@
   color: var(--ink);
 }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-html, body { margin: 0; height: 100%; background: #fff4ea; }
+html, body { margin: 0; height: 100%; background: #fff4ea; overscroll-behavior: none; }
 body { overflow: hidden; user-select: none; -webkit-user-select: none; }
 button, input { font: inherit; color: inherit; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
